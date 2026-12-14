@@ -6,8 +6,8 @@
 
 *No voice actors. No music theory. No scary software setup. Just pure retro RPG charm.*
 
-[![Zero Backend](https://img.shields.io/badge/Backend-Zero%20(100%25%20Browser)-10b981?style=flat-square)](#launch-in-10-seconds)
-[![Standalone Ready](https://img.shields.io/badge/Install-Optional%20Single%20HTML-f59e0b?style=flat-square)](#launch-in-10-seconds)
+[![Desktop App](https://img.shields.io/badge/Windows-One--Click%20.exe-10b981?style=flat-square)](#launch-in-10-seconds)
+[![Standalone HTML](https://img.shields.io/badge/No--Install-Single%20HTML-f59e0b?style=flat-square)](#launch-in-10-seconds)
 [![Web Audio API](https://img.shields.io/badge/Audio-Native%20Web%20Audio-38bdf8?style=flat-square)](#under-the-hood-for-engineers--sound-nerds)
 [![Game Engines](https://img.shields.io/badge/Export-Godot%204%20%7C%20Unity%20TMP%20%7C%20WAV%20%7C%20WebM-f43f5e?style=flat-square)](#take-your-voice-anywhere-video-audio--game-engines)
 
@@ -53,22 +53,30 @@ Whether you've **never touched audio software in your life** or you **dream in W
 
 Pick whichever path feels comfiest:
 
-### Option A: Zero-Install (Best for Beginners!)
+### Option A: One-Click Windows Desktop App (Easiest!)
+No browser tabs. No address bar. Just double-click and go!
+
+1. Double-click **`release/BleepForge.exe`** (or build it yourself anytime with `npm run build:exe`).
+2. BleepForge opens in its own standalone desktop window with its own private save folder for your custom voices, portraits, fonts, and scenes.
+
+> 💡 **First-time Windows tip:** Because this is a free, unsigned indie app, Windows Defender SmartScreen may pop up once saying *"Windows protected your PC"*. Click **More info → Run anyway** to launch.
+>
+> *(Want a Start Menu shortcut installer instead of a single portable `.exe`? Run `npm run build:installer`.)*
+
+### Option B: Zero-Install Browser File (Tiny & Works on Mac/Linux Too!)
 No terminal. No downloads. No accounts.
 
-1. Download or clone this folder.
-2. Double-click **[`bleepforge.html`](./bleepforge.html)** to open it in any modern browser (Chrome, Edge, Firefox, or Safari).
-3. Start making noise! Everything saves privately in your browser.
+1. Double-click **[`bleepforge.html`](./bleepforge.html)** to open it in any modern browser (Chrome, Edge, Firefox, or Safari).
+2. Start making noise! Everything saves privately in your browser.
 
-### Option B: Developer Mode (Live Reload & Tests)
+### Option C: Developer Mode (Live Reload & Tests)
 If you want to tinker with the TypeScript source code ([requires Node.js](https://nodejs.org/)):
 
 ```bash
 npm install
-npm run dev
+npm run dev        # Web dev server (http://localhost:5173)
+npm run desktop    # Launch in a standalone Electron desktop window
 ```
-
-Open the local URL Vite prints in your terminal (usually `http://localhost:5173`).
 
 ---
 
@@ -254,7 +262,9 @@ Seeing words like *Formant* or *Cents* in Creator/Lab mode? Here's the plain-Eng
 
 ## Under the Hood (For Engineers & Sound Nerds)
 
-BleepForge is built with **zero runtime dependencies** — pure TypeScript, HTML5 Canvas, IndexedDB, and the native Web Audio API — and compiles both as a standard Vite web app and as a single self-contained HTML bundle (`bleepforge.html`).
+BleepForge's core web app has **zero runtime dependencies** — pure TypeScript, HTML5 Canvas, IndexedDB, and the native Web Audio API — and ships in three formats: a standard Vite web app, a single self-contained HTML bundle (`bleepforge.html`), and a standalone **Electron** Windows desktop app (`release/BleepForge.exe`).
+
+In desktop mode (`electron/main.cjs`), BleepForge serves `dist/` over a fixed, privileged custom origin (`bleepforge://app`) so `IndexedDB`, `localStorage`, microphone capture (`1-Click Steal Voice`), and File System Access (`Direct Folder Sync`) persist reliably even across portable `.exe` launches.
 
 <details>
 <summary><strong>⚙️ Audio Engine, DSP Graph & Storage Architecture</strong></summary>
@@ -289,8 +299,16 @@ Source (8-bit PeriodicWave Synth / Sample Slicer / Hybrid Transient+Synth)
 
 ```text
 Bleepforge/
-├── bleepforge.html          # Zero-install standalone single-file build
+├── bleepforge.html          # Zero-install standalone single-file browser build
 ├── index.html               # App shell & studio layout
+├── electron/
+│   ├── main.cjs             # Desktop window, bleepforge:// protocol & permissions
+│   └── preload.cjs          # Sandboxed desktop bridge
+├── scripts/
+│   ├── generate-icon.mjs    # Generates crisp multi-size pixel-art icon.ico / icon.png
+│   └── launch-desktop.mjs   # Clean Electron dev launcher
+├── build/                   # Generated desktop app icons (icon.ico, icon.png)
+├── release/                 # Built desktop binaries (BleepForge.exe, gitignored)
 ├── src/
 │   ├── main.ts              # Entrypoint
 │   ├── types.ts             # Shared TypeScript interfaces & schema v3 types
@@ -328,6 +346,10 @@ Bleepforge/
 
 ```bash
 npm run dev              # Start Vite dev server with hot reload
+npm run desktop          # Build dist/ and launch Electron desktop app
+npm run build:exe        # Build single-file portable Windows release/BleepForge.exe
+npm run build:installer  # Build Windows NSIS installer in release/
+npm run build:icon       # Regenerate build/icon.ico & build/icon.png from pixel art
 npm run typecheck        # Run TypeScript type checks (tsc --noEmit)
 npm test                 # Run Vitest unit test suite once
 npm run test:watch       # Run Vitest in watch mode
@@ -344,6 +366,6 @@ npm run preview          # Preview the production dist/ build locally
 
 `* You are filled with DETERMINATION... and 8-bit pulse waves.`
 
-Open [`bleepforge.html`](./bleepforge.html), press **Play**, and give your next character a voice!
+Open **`release/BleepForge.exe`** (or [`bleepforge.html`](./bleepforge.html)), press **Play**, and give your next character a voice!
 
 </div>

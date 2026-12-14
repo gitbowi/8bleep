@@ -3,17 +3,59 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "main": "electron/main.cjs",
+  "author": "BleepForge",
   "description": "Undertale-style 8-bit dialogue bleep studio, sample slicer, scene director, and game-engine bridge",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:standalone": "vite build --config vite.singlefile.config.ts",
+    "build:icon": "node scripts/generate-icon.mjs",
+    "desktop": "npm run build && node scripts/launch-desktop.mjs",
+    "build:exe": "npm run build:icon && npm run build && electron-builder --win portable",
+    "build:installer": "npm run build:icon && npm run build && electron-builder --win nsis",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },
+  "build": {
+    "appId": "com.bleepforge.studio",
+    "productName": "BleepForge Studio",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.ico",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "BleepForge.exe"
+    },
+    "nsis": {
+      "artifactName": "BleepForge-Setup-${version}.exe",
+      "oneClick": true,
+      "perMachine": false
+    }
+  },
   "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "typescript": "^5.8.2",
     "vite": "^6.2.0",
     "vite-plugin-singlefile": "^2.2.0",
