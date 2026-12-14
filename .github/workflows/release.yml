@@ -80,6 +80,8 @@ jobs:
 
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
+            gh release delete-asset $tag "BleepForge.exe" --yes *> $null
+            gh release delete-asset $tag "bleepforge.html" --yes *> $null
             gh release upload $tag "release/8bleep.exe" "release/8bleep.html" --clobber
             gh release edit $tag --title "8bleep $tag" --notes-file $notesPath
           } else {
