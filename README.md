@@ -6,7 +6,7 @@
 
 *No voice actors. No music theory. No scary software setup. Just pure retro RPG charm.*
 
-[![Desktop App](https://img.shields.io/badge/Windows-One--Click%20.exe-10b981?style=flat-square)](#launch-in-10-seconds)
+[![Download BleepForge.exe](https://img.shields.io/badge/Download-BleepForge.exe%20(Windows)-10b981?style=flat-square)](https://github.com/gitbowi/Bleepforge/releases/latest)
 [![Standalone HTML](https://img.shields.io/badge/No--Install-Single%20HTML-f59e0b?style=flat-square)](#launch-in-10-seconds)
 [![Web Audio API](https://img.shields.io/badge/Audio-Native%20Web%20Audio-38bdf8?style=flat-square)](#under-the-hood-for-engineers--sound-nerds)
 [![Game Engines](https://img.shields.io/badge/Export-Godot%204%20%7C%20Unity%20TMP%20%7C%20WAV%20%7C%20WebM-f43f5e?style=flat-square)](#take-your-voice-anywhere-video-audio--game-engines)
@@ -54,10 +54,10 @@ Whether you've **never touched audio software in your life** or you **dream in W
 Pick whichever path feels comfiest:
 
 ### Option A: One-Click Windows Desktop App (Easiest!)
-No browser tabs. No address bar. Just double-click and go!
+No zip to extract. No browser tabs. No address bar. Just download, double-click, and go!
 
-1. Double-click **`release/BleepForge.exe`** (or build it yourself anytime with `npm run build:exe`).
-2. BleepForge opens in its own standalone desktop window with its own private save folder for your custom voices, portraits, fonts, and scenes.
+1. Download **`BleepForge.exe`** straight from the **[Latest GitHub Release](https://github.com/gitbowi/Bleepforge/releases/latest)** *(or build it locally with `npm run build:exe`)*.
+2. Double-click **`BleepForge.exe`** — it opens in its own standalone desktop window with its own private save folder for your custom voices, portraits, fonts, and scenes.
 
 > 💡 **First-time Windows tip:** Because this is a free, unsigned indie app, Windows Defender SmartScreen may pop up once saying *"Windows protected your PC"*. Click **More info → Run anyway** to launch.
 >
@@ -366,6 +366,6 @@ npm run preview          # Preview the production dist/ build locally
 
 `* You are filled with DETERMINATION... and 8-bit pulse waves.`
 
-Open **`release/BleepForge.exe`** (or [`bleepforge.html`](./bleepforge.html)), press **Play**, and give your next character a voice!
+Download **[`BleepForge.exe`](https://github.com/gitbowi/Bleepforge/releases/latest)** (or open [`bleepforge.html`](./bleepforge.html)), press **Play**, and give your next character a voice!
 
 </div>

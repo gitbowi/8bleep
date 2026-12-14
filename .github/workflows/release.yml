@@ -1,0 +1,89 @@
+name: Release Desktop & Standalone Builds
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (leave blank to use v<package.json version>)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck and run tests
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Build portable Windows BleepForge.exe
+        run: npm run build:exe
+
+      - name: Build standalone single-file bleepforge.html
+        run: |
+          npm run build:standalone
+          Copy-Item -Path "dist-standalone/index.html" -Destination "release/bleepforge.html" -Force
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          $pkg = Get-Content "package.json" -Raw | ConvertFrom-Json
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            $tag = $env:GITHUB_REF_NAME
+          } elseif ($env:INPUT_TAG) {
+            $tag = $env:INPUT_TAG
+          } else {
+            $tag = "v$($pkg.version)"
+          }
+
+          $notesLines = @(
+            "## BleepForge Studio $tag",
+            '',
+            'Give your characters an unforgettable 8-bit RPG voice - no music theory or coding required!',
+            '',
+            '### Downloads (Pick One!)',
+            '- **`BleepForge.exe` (Windows - Recommended):** Straight-up one-click desktop app. No zip to extract, no browser tabs, no install! *(If Windows Defender SmartScreen pops up on first launch, click **More info -> Run anyway**.)*',
+            '- **`bleepforge.html` (All OS - Tiny Standalone):** Double-click to open in Chrome, Edge, Firefox, or Safari on Windows, macOS, or Linux.',
+            '',
+            '### Highlights',
+            '- 3 workspace tiers (`Beginner`, `Creator`, `Lab`) with 2D Character Vibe Pad & 1-Click Steal Voice (file or 2s mic)',
+            '- 16 audio-synced mood tags + 4 kinetic motion tags + interactive 6-lesson Dialogue Coach',
+            '- Custom fonts, animated Idle/Talk portraits, WebM video recording (with Green Screen / Transparent BG)',
+            '- Normalized WAV & Round-Robin ZIP exports + drop-in Godot 4 (`.gd`) and Unity TMP (`.cs`) scripts'
+          )
+
+          $notesPath = "release/RELEASE_NOTES.md"
+          Set-Content -Path $notesPath -Value ($notesLines -join "`n") -Encoding utf8
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag "release/BleepForge.exe" "release/bleepforge.html" --clobber
+            gh release edit $tag --title "BleepForge Studio $tag" --notes-file $notesPath
+          } else {
+            gh release create $tag "release/BleepForge.exe" "release/bleepforge.html" `
+              --title "BleepForge Studio $tag" `
+              --notes-file $notesPath
+          }
