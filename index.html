@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BleepForge Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23050508'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%23ffe600'/%3E%3Crect x='10' y='1' width='1' height='1' fill='%23ffe600'/%3E%3Crect x='5' y='2' width='6' height='3' fill='%2300d8ff'/%3E%3Crect x='6' y='5' width='4' height='1' fill='%2300d8ff'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23050508'/%3E%3Crect x='9' y='3' width='1' height='1' fill='%23050508'/%3E%3Crect x='7' y='4' width='2' height='1' fill='%23ffffff'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23ffe600'/%3E%3Crect x='12' y='2' width='1' height='1' fill='%23ffe600'/%3E%3Crect x='2' y='7' width='12' height='1' fill='%23ffe600'/%3E%3Crect x='1' y='8' width='13' height='1' fill='%23ff9914'/%3E%3Crect x='3' y='9' width='10' height='1' fill='%23e07a00'/%3E%3Crect x='5' y='10' width='6' height='2' fill='%23c46500'/%3E%3Crect x='4' y='12' width='8' height='1' fill='%23ff9914'/%3E%3Crect x='2' y='13' width='12' height='2' fill='%23ff9914'/%3E%3Crect x='3' y='13' width='10' height='1' fill='%23ffe600'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=JetBrains+Mono:wght@400;500;600&family=Pixelify+Sans:wght@400;500;600&family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Single-line Sticky Header -->
+  <header class="studio-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges">
+            <!-- Cute 8-bit bleep spark mascot perched on the forge anvil -->
+            <rect x="5" y="1" width="1" height="1" fill="#ffe600" />
+            <rect x="10" y="1" width="1" height="1" fill="#ffe600" />
+            <rect x="5" y="2" width="6" height="3" fill="#00d8ff" />
+            <rect x="6" y="5" width="4" height="1" fill="#00d8ff" />
+            <rect x="6" y="3" width="1" height="1" fill="#050508" />
+            <rect x="9" y="3" width="1" height="1" fill="#050508" />
+            <rect x="7" y="4" width="2" height="1" fill="#ffffff" />
+            <rect x="3" y="3" width="1" height="1" fill="#ffe600" />
+            <rect x="12" y="2" width="1" height="1" fill="#ffe600" />
+            <!-- Pixel forge anvil -->
+            <rect x="2" y="7" width="12" height="1" fill="#ffe600" />
+            <rect x="1" y="8" width="13" height="1" fill="#ff9914" />
+            <rect x="3" y="9" width="10" height="1" fill="#e07a00" />
+            <rect x="5" y="10" width="6" height="2" fill="#c46500" />
+            <rect x="4" y="12" width="8" height="1" fill="#ff9914" />
+            <rect x="2" y="13" width="12" height="2" fill="#ff9914" />
+            <rect x="3" y="13" width="10" height="1" fill="#ffe600" />
+          </svg>
+        </div>
+        <h1 class="brand-name">BleepForge</h1>
+        <span class="brand-version">v0.0.1</span>
+      </div>
+
+      <div class="header-group">
+        <div class="label-with-tip">
+          <div id="tierSwitcher" class="segmented" role="tablist" aria-label="Workspace tier">
+            <button id="tierEasyBtn" class="seg-btn active" type="button" role="tab" aria-selected="true" title="Beginner presets, 2D Vibe Pad, and 1-Click Steal Voice">Beginner</button>
+            <button id="tierCreatorBtn" class="seg-btn" type="button" role="tab" aria-selected="false" title="Waveform slicer, Candidate Pins, Retro FX, and Scene Queue">Creator</button>
+            <button id="tierLabBtn" class="seg-btn" type="button" role="tab" aria-selected="false" title="Hardware synth, Hybrid layer, Prosody, Oscilloscope, and Cast Packs">Lab</button>
+          </div>
+          <button class="tip-btn" type="button" data-tip="tierMode" aria-label="Explain workspace tiers">?</button>
+        </div>
+
+        <div class="btn-row" style="gap: 4px;">
+          <button id="undoBtn" class="btn btn-sm" type="button" title="Undo (Ctrl+Z)" disabled>Undo</button>
+          <button id="redoBtn" class="btn btn-sm" type="button" title="Redo (Ctrl+Y)" disabled>Redo</button>
+        </div>
+
+        <div class="label-with-tip">
+          <div class="segmented" role="group" aria-label="A/B snapshot compare">
+            <button id="snapABtn" class="seg-btn active" type="button" title="Switch to snapshot A">A</button>
+            <button id="snapBBtn" class="seg-btn" type="button" title="Switch to snapshot B">B</button>
+          </div>
+          <button id="copySnapBtn" class="btn btn-sm" type="button" title="Copy current voice to other snapshot">Copy A-&gt;B</button>
+          <button class="tip-btn" type="button" data-tip="abCompare" aria-label="Explain A/B compare">?</button>
+        </div>
+
+        <div class="master-strip" title="Master volume and live peak/clip LED">
+          <span class="control-label">Vol</span>
+          <input id="masterVolSlider" type="range" min="0" max="100" step="1" value="70" aria-label="Master volume" />
+          <span id="masterLed" class="led-dot" title="Signal peak LED"></span>
+        </div>
+
+        <button id="explainToggleBtn" class="btn btn-sm" type="button" aria-pressed="false" title="Show clickable ? explainers on controls">Explain: Off</button>
+        <div class="label-with-tip">
+          <button id="openBridgeBtn" class="btn btn-sm btn-amber" type="button" title="Export WAV/WebM, Godot 4 and Unity packs, Folder Sync, and Antigravity MCP">Engine Bridge</button>
+          <button class="tip-btn" type="button" data-tip="engineBridge" aria-label="Explain Engine Bridge">?</button>
+        </div>
+        <button id="helpBtn" class="btn btn-sm" type="button" title="Tier guides, Text Cheatsheet, and keyboard shortcuts">Help</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- LEFT COLUMN: Dialogue Stage, Personalization, Scene Queue, Oscilloscope -->
+    <div class="col-stack">
+      <section id="stagePanel" class="panel" data-collapsible="stagePanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="panel-collapse-btn" type="button" data-collapse-target="stagePanel" aria-expanded="true" aria-label="Minimize Dialogue stage" title="Minimize panel">-</button>
+            <h2 class="panel-title">Dialogue stage</h2>
+          </div>
+          <div class="btn-row">
+            <button id="openVideoBtn" class="btn btn-sm btn-cyan" type="button" title="Record current line or full scene to WebM video">Record video</button>
+            <span id="stageStatus" class="status-badge readout-emerald">Ready</span>
+          </div>
+        </div>
+
+        <div class="panel-body">
+        <div id="stageWrap" class="stage-wrap">
+          <canvas id="dialogueCanvas"></canvas>
+        </div>
+
+        <div id="recProgressWrap" class="control-row hidden">
+          <div class="control-head">
+            <span class="readout readout-rose">Recording WebM clip...</span>
+            <span id="recProgressText" class="readout">0%</span>
+          </div>
+          <div class="progress-bar"><div id="recProgressFill" class="progress-fill"></div></div>
+        </div>
+
+        <!-- Dialogue Toolbar -->
+        <div class="transport-row">
+          <div class="btn-row">
+            <button id="playBtn" class="btn btn-amber" type="button" title="Play or stop dialogue (Space)">Play</button>
+            <button id="auditionBtn" class="btn" type="button" title="Audition one bleep (B)">Audition</button>
+            <button id="playSceneBtn" class="btn btn-cyan hidden" type="button" title="Play all lines in the Scene Queue">Play scene</button>
+            <button id="cheatsheetBtn" class="btn btn-emerald" type="button" title="Open interactive Text Cheatsheet for moods, motion, and timing">Text cheatsheet</button>
+          </div>
+          <div class="btn-row">
+            <label class="toggle-card" for="typeToTalkToggle" title="Play a live bleep on every keystroke">
+              <span class="label-with-tip">
+                <span class="control-label">Type to talk</span>
+                <button class="tip-btn" type="button" data-tip="typeToTalk" aria-label="Explain type to talk">?</button>
+              </span>
+              <input id="typeToTalkToggle" class="toggle-input" type="checkbox" checked />
+            </label>
+            <label class="toggle-card" for="audioSyncToggle" title="Connect mood and motion tags directly to the audio engine">
+              <span class="label-with-tip">
+                <span class="control-label">Audio sync</span>
+                <button class="tip-btn" type="button" data-tip="audioSync" aria-label="Explain audio sync">?</button>
+              </span>
+              <input id="audioSyncToggle" class="toggle-input" type="checkbox" checked />
+            </label>
+          </div>
+        </div>
+
+        <!-- Dialogue Script Box -->
+        <div class="control-row">
+          <div class="control-head">
+            <span class="label-with-tip">
+              <label for="scriptInput" class="control-label">Dialogue text</label>
+              <button class="tip-btn" type="button" data-tip="dialogueText" aria-label="Explain dialogue text">?</button>
+              <button id="openCoachBtn" class="btn btn-sm btn-cyan" type="button" title="Open side-by-side interactive dialogue tag trainer">Need help with dialogue?</button>
+            </span>
+            <div class="btn-row" style="gap: 6px;">
+              <span id="intensityWrap" class="label-with-tip hidden">
+                <label for="intensitySelect" class="control-label">Intensity</label>
+                <button class="tip-btn" type="button" data-tip="intensity" aria-label="Explain expression intensity">?</button>
+                <select id="intensitySelect" class="select-input select-sm">
+                  <option value="subtle">Subtle</option>
+                  <option value="normal" selected>Normal</option>
+                  <option value="dramatic">Dramatic</option>
+                </select>
+              </span>
+              <button id="stripTagsBtn" class="btn btn-sm" type="button" title="Remove all bracket tags from text">Strip tags</button>
+              <span id="charCountReadout" class="readout">0 chars</span>
+            </div>
+          </div>
+
+          <div id="dialogueEditorLayout" class="dialogue-editor-layout">
+            <!-- Side-by-Side Interactive Dialogue Coach -->
+            <div id="dialogueCoachCard" class="coach-card hidden" role="region" aria-label="Interactive dialogue coach">
+              <div class="panel-header">
+                <strong id="coachLessonTitle" style="font-size: 13px; color: var(--accent-cyan);">Lesson 1 of 6</strong>
+                <div class="btn-row" style="gap: 4px;">
+                  <button id="coachCloseKeepBtn" class="btn btn-sm" type="button" title="Close coach and keep what you typed">Done</button>
+                  <button id="coachCloseRestoreBtn" class="btn btn-sm" type="button" title="Close coach and restore your previous dialogue">Restore old text</button>
+                </div>
+              </div>
+              <div id="coachPills" class="coach-pills"></div>
+              <p id="coachPrompt" class="coach-prompt"></p>
+              <p id="coachHint" class="coach-hint"></p>
+              <div id="coachFeedback" class="coach-feedback hidden" role="status"></div>
+              <div class="transport-row">
+                <div class="btn-row">
+                  <button id="coachTestCheckBtn" class="btn btn-sm btn-amber" type="button">Test and check</button>
+                  <button id="coachTryExampleBtn" class="btn btn-sm" type="button">Try example</button>
+                </div>
+                <div class="btn-row">
+                  <button id="coachPrevBtn" class="btn btn-sm" type="button">Prev</button>
+                  <button id="coachNextBtn" class="btn btn-sm btn-emerald" type="button">Next lesson</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-row" style="height: 100%;">
+              <textarea id="scriptInput" class="script-textarea" spellcheck="false">[happy]heya! [pause:260]welcome to [color:yellow]BleepForge[reset]. [shake]Try clicking Text cheatsheet![reset]</textarea>
+              <div id="syntaxWarn" class="syntax-warn hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Tag Bar (Creator & Lab) -->
+        <div id="quickTagsBar" class="btn-row hidden">
+          <button class="btn btn-sm quick-tag" data-tag="[pause:400]" type="button">+ Pause</button>
+          <button class="btn btn-sm quick-tag" data-tag="[speed:12]" type="button">+ Slow</button>
+          <button class="btn btn-sm quick-tag" data-tag="[pitch:+250]" type="button">+ High pitch</button>
+          <button class="btn btn-sm quick-tag" data-tag="[shake]" type="button">+ Shake</button>
+          <button class="btn btn-sm quick-tag" data-tag="[wave]" type="button">+ Wave</button>
+          <button class="btn btn-sm quick-tag" data-tag="[happy]" type="button">+ Happy</button>
+          <button class="btn btn-sm quick-tag" data-tag="[angry]" type="button">+ Angry</button>
+          <button class="btn btn-sm quick-tag" data-tag="[reset]" type="button">+ Reset</button>
+        </div>
+
+        <!-- Stage Style, Dialogue Font & Reusable Portrait Tray -->
+        <div id="stageStylePanel" class="sub-panel" data-collapsible="stageStylePanel">
+          <div class="sub-panel-header">
+            <div class="panel-title-group">
+              <button class="panel-collapse-btn panel-collapse-btn-sm" type="button" data-collapse-target="stageStylePanel" aria-expanded="true" aria-label="Minimize Stage style, font and portrait" title="Minimize section">-</button>
+              <span class="sub-panel-title">Stage style, font &amp; portrait</span>
+            </div>
+          </div>
+          <div class="panel-body">
+          <div class="control-grid-3">
+            <div class="control-row">
+              <span class="label-with-tip">
+                <label for="boxSkinSelect" class="control-label">Box skin</label>
+                <button class="tip-btn" type="button" data-tip="boxSkin" aria-label="Explain box skin and capture BG">?</button>
+              </span>
+              <select id="boxSkinSelect" class="select-input">
+                <option value="classic">Classic Black</option>
+                <option value="cozy">Cozy RPG Cream</option>
+                <option value="neon">Neon Cyber</option>
+                <option value="gameboy">Retro Game Boy</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <label for="bgModeSelect" class="control-label">Capture BG</label>
+              <select id="bgModeSelect" class="select-input">
+                <option value="theme">Theme BG</option>
+                <option value="green">Green Screen</option>
+                <option value="transparent">Transparent</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <label for="nameplateInput" class="control-label">Nameplate</label>
+              <input id="nameplateInput" class="text-input" type="text" placeholder="Optional name" value="Skeleton" />
+            </div>
+          </div>
+
+          <!-- Dialogue Font Picker + Custom Upload -->
+          <div class="control-row">
+            <span class="label-with-tip">
+              <label for="dialogueFontSelect" class="control-label">Dialogue font</label>
+              <button class="tip-btn" type="button" data-tip="dialogueFont" aria-label="Explain dialogue fonts">?</button>
+            </span>
+            <div class="font-picker-row">
+              <select id="dialogueFontSelect" class="select-input"></select>
+              <div class="btn-row" style="flex-wrap: nowrap; gap: 6px;">
+                <button id="uploadFontBtn" class="btn btn-sm btn-cyan font-action-btn" type="button" title="Upload a .ttf, .otf, .woff, or .woff2 font for the dialogue stage">+ Upload font</button>
+                <button id="deleteFontBtn" class="btn btn-sm btn-rose font-action-btn hidden" type="button" title="Remove active custom font">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="transport-row">
+            <span class="label-with-tip">
+              <span class="control-label">Portrait tray</span>
+              <button class="tip-btn" type="button" data-tip="portraitTray" aria-label="Explain portrait tray">?</button>
+            </span>
+            <div class="btn-row">
+              <span class="label-with-tip">
+                <label class="control-label" for="customTextColor">Text</label>
+                <input id="customTextColor" class="color-input" type="color" value="#ffffff" />
+              </span>
+              <span class="label-with-tip">
+                <label class="control-label" for="customBorderColor">Border</label>
+                <input id="customBorderColor" class="color-input" type="color" value="#ffffff" />
+              </span>
+            </div>
+          </div>
+
+          <div id="portraitTray" class="portrait-tray"></div>
+
+          <div class="btn-row">
+            <button id="uploadIdleBtn" class="btn btn-sm" type="button">Upload idle sprite</button>
+            <button id="uploadTalkBtn" class="btn btn-sm" type="button">Attach talk frame</button>
+            <button id="noPortraitBtn" class="btn btn-sm" type="button">No portrait</button>
+            <label class="toggle-card toggle-card-sm" for="autoPixelateToggle">
+              <span class="control-label">Auto-pixelate</span>
+              <input id="autoPixelateToggle" class="toggle-input" type="checkbox" checked />
+            </label>
+            <label class="toggle-card toggle-card-sm" for="talkHopToggle">
+              <span class="control-label">Talk hop</span>
+              <input id="talkHopToggle" class="toggle-input" type="checkbox" checked />
+            </label>
+          </div>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- Multi-Speaker Scene Queue (Creator & Lab) -->
+      <section id="scenePanel" class="panel hidden" data-collapsible="scenePanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="panel-collapse-btn" type="button" data-collapse-target="scenePanel" aria-expanded="true" aria-label="Minimize Multi-speaker scene queue" title="Minimize panel">-</button>
+            <span class="label-with-tip">
+              <h2 class="panel-title">Multi-speaker scene queue</h2>
+              <button class="tip-btn" type="button" data-tip="sceneQueue" aria-label="Explain scene queue">?</button>
+            </span>
+          </div>
+          <div class="btn-row">
+            <button id="addSceneLineBtn" class="btn btn-sm btn-amber" type="button">+ Add line</button>
+            <button id="updateSceneLineBtn" class="btn btn-sm btn-emerald" type="button" title="Save current stage text, speaker, voice, and delay into selected line">Update line</button>
+            <button id="dupSceneLineBtn" class="btn btn-sm" type="button">Duplicate</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+        <div class="control-grid-3">
+          <div class="control-row">
+            <label for="sceneSpeakerInput" class="control-label">Speaker name</label>
+            <input id="sceneSpeakerInput" class="text-input" type="text" value="Skeleton" />
+          </div>
+          <div class="control-row">
+            <label for="sceneVoiceSelect" class="control-label">Voice profile</label>
+            <select id="sceneVoiceSelect" class="select-input"></select>
+          </div>
+          <div class="control-row">
+            <label for="sceneDelayInput" class="control-label">Inter-line delay (ms)</label>
+            <input id="sceneDelayInput" class="text-input" type="number" min="0" max="5000" step="50" value="350" />
+          </div>
+        </div>
+
+        <div class="transport-row">
+          <div class="btn-row" style="flex: 1;">
+            <select id="savedScenesSelect" class="select-input select-sm" style="flex: 1; min-width: 150px;" aria-label="Saved scenes"></select>
+            <button id="loadSavedSceneBtn" class="btn btn-sm" type="button">Load</button>
+          </div>
+          <div class="btn-row">
+            <button id="saveSceneBtn" class="btn btn-sm btn-cyan" type="button">Save scene</button>
+            <button id="exportSceneJsonBtn" class="btn btn-sm" type="button">Export JSON</button>
+            <button id="importSceneJsonBtn" class="btn btn-sm" type="button">Import JSON</button>
+          </div>
+        </div>
+
+        <div id="sceneList" class="scene-list"></div>
+        </div>
+      </section>
+
+      <!-- Idle-Aware Oscilloscope (Lab) -->
+      <section id="scopePanel" class="panel hidden" data-collapsible="scopePanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="panel-collapse-btn" type="button" data-collapse-target="scopePanel" aria-expanded="true" aria-label="Minimize Live oscilloscope" title="Minimize panel">-</button>
+            <span class="label-with-tip">
+              <h2 class="panel-title">Live oscilloscope</h2>
+              <button class="tip-btn" type="button" data-tip="oscilloscope" aria-label="Explain oscilloscope">?</button>
+            </span>
+          </div>
+          <div class="btn-row">
+            <span id="scopePeakReadout" class="readout readout-cyan">-inf dB</span>
+            <span id="scopeStateReadout" class="status-badge">Idle</span>
+          </div>
+        </div>
+        <div class="panel-body">
+        <div class="scope-box"><canvas id="scopeCanvas"></canvas></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: Beginner / Creator / Lab Voice Controls -->
+    <div class="col-stack">
+      <!-- ==================== BEGINNER MODE ==================== -->
+      <section id="easyPanel" class="panel" data-collapsible="easyPanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="panel-collapse-btn" type="button" data-collapse-target="easyPanel" aria-expanded="true" aria-label="Minimize Character voices" title="Minimize panel">-</button>
+            <h2 class="panel-title">Character voices</h2>
+          </div>
+          <div class="btn-row">
+            <button id="stealFileBtn" class="btn btn-sm btn-emerald" type="button" title="Drop or pick an audio file to auto-trim, normalize, and slice">Steal voice (file)</button>
+            <button id="stealMicBtn" class="btn btn-sm btn-emerald" type="button" title="Record a 2-second mic clip and auto-create a bleep voice">Steal voice (2s mic)</button>
+            <button class="tip-btn" type="button" data-tip="stealVoice" aria-label="Explain 1-click Steal Voice">?</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+        <div id="easyPresetGrid" class="preset-card-grid"></div>
+
+        <!-- 4 Plain-English Sliders -->
+        <div class="control-grid">
+          <div class="control-row">
+            <div class="control-head">
+              <label for="easyPitchSlider" class="control-label">Voice pitch</label>
+              <span id="easyPitchReadout" class="readout">Medium</span>
+            </div>
+            <input id="easyPitchSlider" type="range" min="0" max="100" step="1" value="30" />
+          </div>
+          <div class="control-row">
+            <div class="control-head">
+              <label for="easySpeedSlider" class="control-label">Talking speed</label>
+              <span id="easySpeedReadout" class="readout">24 cps</span>
+            </div>
+            <input id="easySpeedSlider" type="range" min="8" max="48" step="1" value="24" />
+          </div>
+          <div class="control-row">
+            <div class="control-head">
+              <label for="easyGritSlider" class="control-label">8-bit crunch</label>
+              <span id="easyGritReadout" class="readout">15%</span>
+            </div>
+            <input id="easyGritSlider" type="range" min="0" max="100" step="1" value="15" />
+          </div>
+          <div class="control-row">
+            <div class="control-head">
+              <label for="easyExpressSlider" class="control-label">Voice variety</label>
+              <span id="easyExpressReadout" class="readout">30%</span>
+            </div>
+            <input id="easyExpressSlider" type="range" min="0" max="100" step="1" value="30" />
+          </div>
+        </div>
+
+        <!-- Beginner Sample Preview (shown when sample active) -->
+        <div id="easySampleBox" class="sub-panel hidden">
+          <div class="panel-header">
+            <span class="control-label" style="color: var(--text-primary); font-weight: 600;">Stolen sample slice</span>
+            <span id="easySampleName" class="readout">Sample</span>
+          </div>
+          <div class="waveform-box" style="height: 105px;">
+            <canvas id="easyWaveformCanvas" class="waveform-canvas"></canvas>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- ==================== ALL TIERS: 2D CHARACTER VIBE PAD ==================== -->
+      <section id="vibePadPanel" class="panel" data-collapsible="vibePadPanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="panel-collapse-btn" type="button" data-collapse-target="vibePadPanel" aria-expanded="true" aria-label="Minimize 2D character vibe pad" title="Minimize panel">-</button>
+            <span class="label-with-tip">
+              <h2 class="panel-title">2D character vibe pad</h2>
+              <button class="tip-btn" type="button" data-tip="vibePad" aria-label="Explain 2D vibe pad">?</button>
+            </span>
+          </div>
+          <span id="vibePadReadout" class="readout readout-amber">Smooth, Medium</span>
+        </div>
+        <div class="panel-body">
+          <div class="vibe-pad-wrap"><canvas id="vibePadCanvas"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ==================== CREATOR & LAB: SOURCE & SLICER ==================== -->
+      <section id="sourcePanel" class="panel hidden" data-collapsible="sourcePanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="panel-collapse-btn" type="button" data-collapse-target="sourcePanel" aria-expanded="true" aria-label="Minimize Sound source and slicer" title="Minimize panel">-</button>
+            <h2 class="panel-title">Sound source and slicer</h2>
+          </div>
+          <div class="label-with-tip">
+            <div class="segmented" role="tablist" aria-label="Source mode">
+              <button id="srcSynthBtn" class="seg-btn active" type="button">8-bit synth</button>
+              <button id="srcSampleBtn" class="seg-btn" type="button">Sample</button>
+              <button id="srcHybridBtn" class="seg-btn" type="button">Hybrid</button>
+            </div>
+            <button class="tip-btn" type="button" data-tip="sourceMode" aria-label="Explain source modes">?</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+        <!-- Synth Module -->
+        <div id="synthModule" class="sub-panel">
+          <div class="control-grid">
+            <div class="control-row">
+              <span class="label-with-tip">
+                <label for="waveSelect" class="control-label">Waveform</label>
+                <button class="tip-btn" type="button" data-tip="waveform" aria-label="Explain waveform">?</button>
+              </span>
+              <select id="waveSelect" class="select-input">
+                <option value="pulse50">Pulse 50% (Square)</option>
+                <option value="pulse25">Pulse 25% (NES lead)</option>
+                <option value="pulse125">Pulse 12.5% (Thin retro)</option>
+                <option value="pulse75">Pulse 75% (Hollow)</option>
+                <option value="triangle">Triangle</option>
+                <option value="sawtooth">Sawtooth</option>
+                <option value="sine">Sine</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <div class="control-head">
+                <span class="label-with-tip">
+                  <label for="baseFreqSlider" class="control-label">Base frequency</label>
+                  <button class="tip-btn" type="button" data-tip="baseFreq" aria-label="Explain base frequency">?</button>
+                </span>
+                <span id="baseFreqReadout" class="readout readout-amber">150 Hz (D3)</span>
+              </div>
+              <input id="baseFreqSlider" type="range" min="60" max="1400" step="1" value="150" />
+            </div>
+          </div>
+
+          <div id="labHardwareRow" class="control-grid hidden">
+            <div class="control-row">
+              <div class="control-head">
+                <span class="label-with-tip">
+                  <label for="noiseMixSlider" class="control-label">8-bit LFSR noise mix</label>
+                  <button class="tip-btn" type="button" data-tip="noiseMix" aria-label="Explain LFSR noise mix">?</button>
+                </span>
+                <span id="noiseMixReadout" class="readout">0%</span>
+              </div>
+              <input id="noiseMixSlider" type="range" min="0" max="100" step="1" value="0" />
+            </div>
+            <div class="control-row">
+              <span class="label-with-tip">
+                <label for="formantSelect" class="control-label">2-band vowel formant</label>
+                <button class="tip-btn" type="button" data-tip="formant" aria-label="Explain vowel formant filter">?</button>
+              </span>
+              <select id="formantSelect" class="select-input">
+                <option value="off">Off</option>
+                <option value="ah">Ah</option>
+                <option value="eh">Eh</option>
+                <option value="ee">Ee</option>
+                <option value="oh">Oh</option>
+                <option value="oo">Oo</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="hybridMixRow" class="control-row hidden">
+            <div class="control-head">
+              <span class="label-with-tip">
+                <label for="transientMixSlider" class="control-label">Hybrid sample transient mix</label>
+                <button class="tip-btn" type="button" data-tip="transientMix" aria-label="Explain hybrid transient mix">?</button>
+              </span>
+              <span id="transientMixReadout" class="readout readout-cyan">50%</span>
+            </div>
+            <input id="transientMixSlider" type="range" min="0" max="100" step="1" value="50" />
+          </div>
+        </div>
+
+        <!-- Sample Slicer Module -->
+        <div id="sampleModule" class="sub-panel hidden">
+          <div id="dropZone" class="drop-zone">
+            <div class="btn-row">
+              <button id="creatorUploadBtn" class="btn btn-sm btn-amber" type="button">Upload audio</button>
+              <button id="creatorMicBtn" class="btn btn-sm" type="button">Record mic</button>
+              <select id="starterPackSelect" class="select-input select-sm">
+                <option value="vocalVowels">Demo: Vocal Vowels</option>
+                <option value="retroBlips">Demo: Retro Blips</option>
+                <option value="kalimbaPlucks">Demo: Kalimba Plucks</option>
+                <option value="mechClicks">Demo: Mechanical Clicks</option>
+              </select>
+            </div>
+            <span id="sampleMetaReadout" class="readout">Vocal Vowels</span>
+          </div>
+
+          <div class="waveform-box">
+            <canvas id="creatorWaveformCanvas" class="waveform-canvas"></canvas>
+          </div>
+
+          <div class="transport-row">
+            <div class="btn-row">
+              <button id="autoFindBtn" class="btn btn-sm btn-cyan" type="button" title="Find top 5 clean bleeps as clickable numbered pins">Auto-find bleeps</button>
+              <button class="tip-btn" type="button" data-tip="sampleSlicer" aria-label="Explain waveform slicer and candidate pins">?</button>
+              <button id="hearContextBtn" class="btn btn-sm" type="button" title="Play 1s around slice (Shift+Space)">Context (1s)</button>
+              <button id="normBufBtn" class="btn btn-sm" type="button" title="Peak normalize source audio">Normalize</button>
+              <button id="revBufBtn" class="btn btn-sm" type="button" title="Reverse source audio">Reverse</button>
+              <div class="zoom-group" role="group" aria-label="Waveform zoom">
+                <button id="zoomOutBtn" class="btn btn-sm zoom-btn" type="button" title="Zoom out">-</button>
+                <span id="zoomReadout" class="readout zoom-readout">1.0x</span>
+                <button id="zoomInBtn" class="btn btn-sm zoom-btn" type="button" title="Zoom in">+</button>
+              </div>
+            </div>
+            <span id="sliceRangeReadout" class="readout readout-amber">20 ms to 90 ms</span>
+          </div>
+
+          <div class="control-grid-3">
+            <label class="toggle-card toggle-card-sm" for="windowScrubToggle">
+              <span class="label-with-tip">
+                <span class="control-label">Window scrub</span>
+                <button class="tip-btn" type="button" data-tip="windowScrub" aria-label="Explain window scrub">?</button>
+              </span>
+              <input id="windowScrubToggle" class="toggle-input" type="checkbox" />
+            </label>
+            <label class="toggle-card toggle-card-sm" for="zeroCrossToggle">
+              <span class="label-with-tip">
+                <span class="control-label">Zero-cross snap</span>
+                <button class="tip-btn" type="button" data-tip="zeroCross" aria-label="Explain zero-cross snap">?</button>
+              </span>
+              <input id="zeroCrossToggle" class="toggle-input" type="checkbox" checked />
+            </label>
+            <label class="toggle-card toggle-card-sm" for="autoLoopToggle">
+              <span class="label-with-tip">
+                <span class="control-label">Loop short slice</span>
+                <button class="tip-btn" type="button" data-tip="autoLoop" aria-label="Explain loop short slice">?</button>
+              </span>
+              <input id="autoLoopToggle" class="toggle-input" type="checkbox" checked />
+            </label>
+          </div>
+
+          <div class="transport-row">
+            <div class="label-with-tip">
+              <div id="sliceTabs" class="slice-tabs"></div>
+              <button class="tip-btn" type="button" data-tip="sliceSlots" aria-label="Explain multi-slice pool">?</button>
+            </div>
+            <select id="sliceOrderSelect" class="select-input select-sm">
+              <option value="cycle">Round-robin</option>
+              <option value="random">Random</option>
+              <option value="single">Active slot</option>
+            </select>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- ==================== CREATOR & LAB: TONE, FX & MUTATE ==================== -->
+      <section id="fxPanel" class="panel hidden" data-collapsible="fxPanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="panel-collapse-btn" type="button" data-collapse-target="fxPanel" aria-expanded="true" aria-label="Minimize Tone, envelope and retro FX" title="Minimize panel">-</button>
+            <h2 class="panel-title">Tone, envelope and retro FX</h2>
+          </div>
+          <div class="label-with-tip">
+            <button id="mutateVoiceBtn" class="btn btn-sm btn-cyan" type="button" title="Gently mutate pitch, waveform, and speed (+/-15%)">Mutate voice</button>
+            <button class="tip-btn" type="button" data-tip="mutateVoice" aria-label="Explain mutate voice">?</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+        <div class="control-grid">
+          <div class="control-row">
+            <div class="control-head">
+              <span class="label-with-tip">
+                <label for="detuneSlider" class="control-label">Pitch detune</label>
+                <button class="tip-btn" type="button" data-tip="detune" aria-label="Explain pitch detune">?</button>
+              </span>
+              <span id="detuneReadout" class="readout">0 c</span>
+            </div>
+            <input id="detuneSlider" type="range" min="-2400" max="2400" step="10" value="0" />
+          </div>
+          <div class="control-row">
+            <div class="control-head">
+              <span class="label-with-tip">
+                <label for="jitterSlider" class="control-label">Pitch jitter</label>
+                <button class="tip-btn" type="button" data-tip="jitter" aria-label="Explain pitch jitter">?</button>
+              </span>
+              <span id="jitterReadout" class="readout">25 c</span>
+            </div>
+            <input id="jitterSlider" type="range" min="0" max="400" step="5" value="25" />
+          </div>
+          <div class="control-row">
+            <div class="control-head">
+              <span class="label-with-tip">
+                <label for="slideSlider" class="control-label">Pitch slide</label>
+                <button class="tip-btn" type="button" data-tip="slide" aria-label="Explain pitch slide">?</button>
+              </span>
+              <span id="slideReadout" class="readout">0 c</span>
+            </div>
+            <input id="slideSlider" type="range" min="-1200" max="1200" step="10" value="0" />
+          </div>
+          <div class="control-row">
+            <div class="control-head">
+              <span class="label-with-tip">
+                <label for="durationSlider" class="control-label">Bleep duration</label>
+                <button class="tip-btn" type="button" data-tip="duration" aria-label="Explain bleep duration">?</button>
+              </span>
+              <span id="durationReadout" class="readout">70 ms</span>
+            </div>
+            <input id="durationSlider" type="range" min="20" max="250" step="5" value="70" />
+          </div>
+          <div class="control-row">
+            <div class="control-head">
+              <span class="label-with-tip">
+                <label for="bitcrushSlider" class="control-label">Bitcrush grit</label>
+                <button class="tip-btn" type="button" data-tip="bitcrush" aria-label="Explain bitcrush grit">?</button>
+              </span>
+              <span id="bitcrushReadout" class="readout">15%</span>
+            </div>
+            <input id="bitcrushSlider" type="range" min="0" max="100" step="1" value="15" />
+          </div>
+          <div class="control-row">
+            <div class="control-head">
+              <span class="label-with-tip">
+                <label for="filterCutoffSlider" class="control-label">Retro filter cutoff</label>
+                <button class="tip-btn" type="button" data-tip="retroFilter" aria-label="Explain retro speaker filter">?</button>
+              </span>
+              <span id="filterCutoffReadout" class="readout">1800 Hz</span>
+            </div>
+            <input id="filterCutoffSlider" type="range" min="400" max="4800" step="50" value="1800" />
+          </div>
+          <label class="toggle-card" for="retroFilterToggle">
+            <span class="label-with-tip">
+              <span class="control-label">Retro speaker filter</span>
+              <button class="tip-btn" type="button" data-tip="retroFilter" aria-label="Explain retro speaker filter">?</button>
+            </span>
+            <input id="retroFilterToggle" class="toggle-input" type="checkbox" />
+          </label>
+          <label class="toggle-card" for="chokeToggle">
+            <span class="label-with-tip">
+              <span class="control-label">Monophonic choke (4ms)</span>
+              <button class="tip-btn" type="button" data-tip="monophonicChoke" aria-label="Explain monophonic choke">?</button>
+            </span>
+            <input id="chokeToggle" class="toggle-input" type="checkbox" checked />
+          </label>
+        </div>
+        </div>
+      </section>
+
+      <!-- ==================== LAB ONLY: PROSODY & VOICE MANAGER ==================== -->
+      <section id="labProsodyPanel" class="panel hidden" data-collapsible="labProsodyPanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="panel-collapse-btn" type="button" data-collapse-target="labProsodyPanel" aria-expanded="true" aria-label="Minimize Musical prosody and cadence" title="Minimize panel">-</button>
+            <h2 class="panel-title">Musical prosody and cadence</h2>
+          </div>
+        </div>
+        <div class="panel-body">
+        <div class="control-grid">
+          <div class="control-row">
+            <span class="label-with-tip">
+              <label for="pitchModeSelect" class="control-label">Pitch mapping</label>
+              <button class="tip-btn" type="button" data-tip="pitchMode" aria-label="Explain pitch mapping">?</button>
+            </span>
+            <select id="pitchModeSelect" class="select-input">
+              <option value="vowel">Vowel map (A/E/I/O/U)</option>
+              <option value="jitter">Random jitter</option>
+              <option value="hash">Deterministic letter hash</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <span class="label-with-tip">
+              <label for="scaleLockSelect" class="control-label">Scale lock</label>
+              <button class="tip-btn" type="button" data-tip="scaleLock" aria-label="Explain scale lock">?</button>
+            </span>
+            <select id="scaleLockSelect" class="select-input">
+              <option value="off">Off</option>
+              <option value="chromatic">Chromatic</option>
+              <option value="major">Major</option>
+              <option value="minor">Minor</option>
+              <option value="pentatonic">Pentatonic</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <div class="control-head">
+              <span class="label-with-tip">
+                <label for="labCpsSlider" class="control-label">Typing speed</label>
+                <button class="tip-btn" type="button" data-tip="labCps" aria-label="Explain typing speed">?</button>
+              </span>
+              <span id="labCpsReadout" class="readout">24 cps</span>
+            </div>
+            <input id="labCpsSlider" type="range" min="6" max="55" step="1" value="24" />
+          </div>
+          <div class="control-row">
+            <div class="control-head">
+              <span class="label-with-tip">
+                <label for="bleepEverySlider" class="control-label">Bleep every N chars</label>
+                <button class="tip-btn" type="button" data-tip="bleepEveryN" aria-label="Explain bleep every N chars">?</button>
+              </span>
+              <span id="bleepEveryReadout" class="readout">1</span>
+            </div>
+            <input id="bleepEverySlider" type="range" min="1" max="4" step="1" value="1" />
+          </div>
+          <div class="control-row">
+            <div class="control-head">
+              <span class="label-with-tip">
+                <label for="punctPauseSlider" class="control-label">Punctuation pause</label>
+                <button class="tip-btn" type="button" data-tip="punctPause" aria-label="Explain punctuation pause">?</button>
+              </span>
+              <span id="punctPauseReadout" class="readout">180 ms</span>
+            </div>
+            <input id="punctPauseSlider" type="range" min="0" max="500" step="20" value="180" />
+          </div>
+          <label class="toggle-card" for="punctProsodyToggle">
+            <span class="label-with-tip">
+              <span class="control-label">Punctuation inflection</span>
+              <button class="tip-btn" type="button" data-tip="punctProsody" aria-label="Explain punctuation inflection">?</button>
+            </span>
+            <input id="punctProsodyToggle" class="toggle-input" type="checkbox" checked />
+          </label>
+        </div>
+        </div>
+      </section>
+
+      <section id="labPresetPanel" class="panel hidden" data-collapsible="labPresetPanel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <button class="panel-collapse-btn" type="button" data-collapse-target="labPresetPanel" aria-expanded="true" aria-label="Minimize Voice manager and cast packs" title="Minimize panel">-</button>
+            <span class="label-with-tip">
+              <h2 class="panel-title">Voice manager and cast packs</h2>
+              <button class="tip-btn" type="button" data-tip="voiceManager" aria-label="Explain voice manager and cast packs">?</button>
+            </span>
+          </div>
+          <div class="btn-row">
+            <button id="savePresetBtn" class="btn btn-sm btn-amber" type="button">Save voice</button>
+            <button id="deletePresetBtn" class="btn btn-sm btn-rose hidden" type="button">Delete</button>
+          </div>
+        </div>
+        <div class="panel-body">
+        <div class="btn-row">
+          <select id="labPresetSelect" class="select-input" style="flex: 1;"></select>
+          <button id="copyVoiceCodeBtn" class="btn btn-sm" type="button" title="Copy compact base64 share code">Copy code</button>
+          <button id="pasteVoiceCodeBtn" class="btn btn-sm" type="button" title="Load voice from base64 share code">Paste code</button>
+        </div>
+        <div class="btn-row">
+          <button id="exportCastPackBtn" class="btn btn-sm btn-cyan" type="button">Export Cast Pack (.bleeppack.json)</button>
+          <button id="importCastPackBtn" class="btn btn-sm" type="button">Import Cast Pack</button>
+        </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Hidden File Inputs -->
+  <input id="audioFileInput" type="file" accept=".mp3,.wav,.ogg,.m4a,audio/*" class="hidden" />
+  <input id="stealAudioInput" type="file" accept=".mp3,.wav,.ogg,.m4a,audio/*" class="hidden" />
+  <input id="idlePortraitInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp" class="hidden" />
+  <input id="talkPortraitInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp" class="hidden" />
+  <input id="customFontInput" type="file" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
+  <input id="importCastPackInput" type="file" accept=".json,.bleeppack.json" class="hidden" />
+  <input id="importSceneJsonInput" type="file" accept=".json" class="hidden" />
+
+  <!-- ==================== FIRST-VISIT WELCOME CARD ==================== -->
+  <div id="welcomeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="modal-card">
+      <div class="panel-header">
+        <h2 id="welcomeTitle" class="panel-title">Welcome to BleepForge v0.0.1</h2>
+        <button id="skipWelcomeBtn" class="btn btn-sm" type="button">Skip and just play</button>
+      </div>
+      <p class="control-label" style="margin: 0; color: var(--text-primary); font-size: 13px;">
+        Choose how much control you want to see right now. You can switch tiers anytime without losing your voice.
+      </p>
+      <div class="welcome-tiers">
+        <button class="welcome-tier active" data-wtier="easy" type="button">
+          <strong>Beginner</strong>
+          <span class="control-label">6 presets, 2D Vibe Pad, and 1-Click Steal Voice.</span>
+        </button>
+        <button class="welcome-tier" data-wtier="creator" type="button">
+          <strong>Creator</strong>
+          <span class="control-label">Waveform slicer, Candidate Pins, Retro FX, and Scene Queue.</span>
+        </button>
+        <button class="welcome-tier" data-wtier="lab" type="button">
+          <strong>Lab</strong>
+          <span class="control-label">Hardware synth, Hybrid layer, Prosody, and Engine Bridge.</span>
+        </button>
+      </div>
+      <div class="control-grid">
+        <label class="toggle-card" for="welcomeRunGuide">
+          <span class="control-label">Start interactive guide for this tier</span>
+          <input id="welcomeRunGuide" class="toggle-input" type="checkbox" checked />
+        </label>
+        <label class="toggle-card" for="welcomeDontShow">
+          <span class="control-label">Do not show again</span>
+          <input id="welcomeDontShow" class="toggle-input" type="checkbox" />
+        </label>
+      </div>
+      <div class="btn-row" style="justify-content: flex-end;">
+        <button id="startWelcomeBtn" class="btn btn-amber" type="button">Enter studio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== INTERACTIVE TEXT CHEATSHEET MODAL ==================== -->
+  <div id="cheatsheetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cheatTitle">
+    <div class="modal-card" style="max-width: 720px;">
+      <div class="panel-header">
+        <h2 id="cheatTitle" class="panel-title">Interactive text cheatsheet</h2>
+        <button id="closeCheatBtn" class="btn btn-sm" type="button">Close</button>
+      </div>
+
+      <div class="sub-panel" style="padding: 9px 12px;">
+        <span class="readout readout-emerald">Stacking rule: Mood tags replace each other ([happy] then [sad]). Motion, Color, and Pacing stack cleanly. Everything clears on [reset] or line end.</span>
+      </div>
+
+      <div class="control-row">
+        <strong style="font-size: 13px; color: var(--accent-amber);">Top 6 starters</strong>
+        <div id="cheatTop6Grid" class="cheat-grid"></div>
+      </div>
+
+      <button id="toggleAllMoodsBtn" class="btn btn-sm" type="button">Show all moods and FX</button>
+      <div id="cheatAllCategories" class="col-stack"></div>
+    </div>
+  </div>
+
+  <!-- ==================== VIDEO CAPTURE MODAL ==================== -->
+  <div id="videoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="videoTitle">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="panel-header">
+        <h2 id="videoTitle" class="panel-title">Record dialogue video (.webm)</h2>
+        <button id="closeVideoBtn" class="btn btn-sm" type="button">Close</button>
+      </div>
+      <div class="control-row">
+        <label for="videoScopeSelect" class="control-label">Capture scope</label>
+        <select id="videoScopeSelect" class="select-input">
+          <option value="line">Record current line</option>
+          <option value="scene">Record full scene queue</option>
+        </select>
+      </div>
+      <div class="control-row">
+        <label for="videoAspectSelect" class="control-label">Framing aspect ratio</label>
+        <select id="videoAspectSelect" class="select-input">
+          <option value="16:9">16:9 Widescreen</option>
+          <option value="1:1">1:1 Square</option>
+        </select>
+      </div>
+      <div class="btn-row" style="justify-content: flex-end;">
+        <button id="startVideoRecBtn" class="btn btn-rose" type="button">Start recording</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ENGINE BRIDGE & ANTIGRAVITY DRAWER ==================== -->
+  <div id="bridgeDrawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="bridgeTitle">
+    <div class="drawer-card">
+      <div class="panel-header">
+        <h2 id="bridgeTitle" class="panel-title">Engine Bridge and exports</h2>
+        <button id="closeBridgeBtn" class="btn btn-sm" type="button">Close</button>
+      </div>
+
+      <div class="segmented" style="width: 100%;" role="tablist">
+        <button class="seg-btn bridge-tab active" data-tab="wav" type="button" style="flex: 1;">WAV &amp; Batch</button>
+        <button class="seg-btn bridge-tab" data-tab="engines" type="button" style="flex: 1;">Godot &amp; Unity</button>
+        <button class="seg-btn bridge-tab" data-tab="sync" type="button" style="flex: 1;">Folder Sync</button>
+        <button class="seg-btn bridge-tab" data-tab="mcp" type="button" style="flex: 1;">Antigravity MCP</button>
+      </div>
+
+      <!-- Tab 1: WAV & Batch -->
+      <div id="bridgeTabWav" class="col-stack">
+        <div class="control-grid">
+          <div class="control-row">
+            <label for="exportSampleRate" class="control-label">Sample rate</label>
+            <select id="exportSampleRate" class="select-input">
+              <option value="44100">44,100 Hz</option>
+              <option value="48000">48,000 Hz</option>
+              <option value="22050">22,050 Hz (Retro)</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <label for="exportBitDepth" class="control-label">Bit depth</label>
+            <select id="exportBitDepth" class="select-input">
+              <option value="16">16-bit PCM (Standard)</option>
+              <option value="8">8-bit Unsigned (Retro)</option>
+            </select>
+          </div>
+        </div>
+        <div class="control-grid">
+          <button id="expSingleWavBtn" class="btn btn-amber" type="button">Single bleep (.wav)</button>
+          <button id="expDialogueWavBtn" class="btn" type="button">Full dialogue (.wav)</button>
+          <button id="expFullSceneWavBtn" class="btn btn-emerald" type="button" style="grid-column: 1 / -1;">Full multi-speaker scene (.wav)</button>
+          <button id="expRoundRobinBtn" class="btn btn-cyan" type="button" style="grid-column: 1 / -1;">Pre-baked round-robin pack (6 WAVs .zip)</button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Godot 4 & Unity Packs -->
+      <div id="bridgeTabEngines" class="col-stack hidden">
+        <div class="control-row">
+          <label for="packVoiceSlug" class="control-label">Voice asset slug</label>
+          <input id="packVoiceSlug" class="text-input" type="text" value="chill_skeleton" />
+        </div>
+        <div class="control-grid">
+          <button id="downloadGodotPackBtn" class="btn btn-amber" type="button">Godot 4 pack (.zip)</button>
+          <button id="downloadUnityPackBtn" class="btn btn-amber" type="button">Unity TMP pack (.zip)</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-sm preview-code-btn btn-cyan" data-kind="godot" type="button">Godot 4 .gd</button>
+          <button class="btn btn-sm preview-code-btn" data-kind="unity" type="button">Unity .cs</button>
+          <button class="btn btn-sm preview-code-btn" data-kind="json" type="button">voice_profile.json</button>
+        </div>
+        <pre id="engineCodePreview" class="code-preview"></pre>
+      </div>
+
+      <!-- Tab 3: Direct Folder Sync -->
+      <div id="bridgeTabSync" class="col-stack hidden">
+        <div id="fsApiWarning" class="sub-panel hidden" style="border-color: var(--accent-amber);">
+          <span class="control-label" style="color: var(--text-primary);">Direct Folder Sync requires Chrome or Edge. Use Godot and Unity .zip packs instead.</span>
+        </div>
+        <div class="btn-row">
+          <button id="linkFolderBtn" class="btn btn-cyan" type="button">Link project folder</button>
+          <span id="linkedFolderName" class="readout">No folder linked</span>
+        </div>
+        <div class="control-grid">
+          <div class="control-row">
+            <label for="syncEngineSelect" class="control-label">Engine driver</label>
+            <select id="syncEngineSelect" class="select-input">
+              <option value="godot">Godot 4 (.gd)</option>
+              <option value="unity">Unity TMP (.cs)</option>
+              <option value="raw">WAV + JSON only</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <label for="syncSlugInput" class="control-label">Subfolder slug</label>
+            <input id="syncSlugInput" class="text-input" type="text" value="chill_skeleton" />
+          </div>
+        </div>
+        <button id="syncNowBtn" class="btn btn-amber" type="button" disabled>Sync to project now</button>
+        <div id="syncLogBox" class="log-box">Link your local res://audio/voices or Assets/Audio/Voices folder.</div>
+      </div>
+
+      <!-- Tab 4: Antigravity MCP + WebSocket Bridge -->
+      <div id="bridgeTabMcp" class="col-stack hidden">
+        <div class="sub-panel">
+          <div class="panel-header">
+            <span class="control-label" style="color: var(--text-primary); font-weight: 600;">Local WebSocket bridge</span>
+            <span id="wsStatusReadout" class="readout">Disconnected</span>
+          </div>
+          <div class="btn-row">
+            <input id="wsUrlInput" class="text-input" style="flex: 1;" type="text" value="ws://127.0.0.1:8765" />
+            <button id="wsConnectBtn" class="btn btn-cyan" type="button">Connect</button>
+            <button id="wsPingBtn" class="btn btn-sm" type="button" disabled>Test ping</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="downloadMcpScriptBtn" class="btn btn-amber" type="button">Download bleepforge-mcp.mjs</button>
+          <button id="copyMcpConfigBtn" class="btn" type="button">Copy mcp_config.json</button>
+          <button id="copyPromptBtn" class="btn btn-sm btn-emerald" type="button">Copy example prompt</button>
+        </div>
+
+        <pre id="mcpConfigPreview" class="code-preview"></pre>
+        <div class="control-row">
+          <span class="control-label">Live bridge console</span>
+          <div id="mcpLogBox" class="log-box">Configure ~/.gemini/config/mcp_config.json or .agents/mcp_config.json (Antigravity IDE: MCP Servers -> Manage MCP Servers -> View raw config, or /mcp in CLI).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HELP HUB MODAL ==================== -->
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <div class="panel-header">
+        <h2 id="helpTitle" class="panel-title">Help hub and interactive guides</h2>
+        <button id="closeHelpBtn" class="btn btn-sm" type="button">Close</button>
+      </div>
+
+      <div class="control-grid-3">
+        <button id="launchEasyGuideBtn" class="btn btn-amber" type="button">Beginner guide (4 steps)</button>
+        <button id="launchCreatorGuideBtn" class="btn btn-cyan" type="button">Creator guide (5 steps)</button>
+        <button id="launchLabGuideBtn" class="btn btn-emerald" type="button">Lab guide (5 steps)</button>
+      </div>
+
+      <div class="btn-row">
+        <button id="helpOpenCoachBtn" class="btn btn-cyan" type="button">Dialogue writing coach (6 lessons)</button>
+        <button id="helpOpenCheatBtn" class="btn" type="button">Open text cheatsheet</button>
+        <button id="helpToggleExplainBtn" class="btn" type="button">Toggle Explain ? mode</button>
+        <button id="helpShowWelcomeBtn" class="btn btn-sm" type="button">Show welcome card</button>
+        <button id="resetDraftBtn" class="btn btn-sm btn-rose" type="button" title="Reset active studio draft back to defaults">Reset draft</button>
+      </div>
+
+      <div class="sub-panel">
+        <strong style="font-size: 13px;">Keyboard shortcuts</strong>
+        <ul style="margin: 0; padding-left: 18px; font-size: 12px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 4px;">
+          <li><strong>Space</strong>: Play or stop dialogue</li>
+          <li><strong>Shift + Space</strong>: Play 1-second context around active slice</li>
+          <li><strong>B</strong>: Audition a single bleep</li>
+          <li><strong>1 to 4</strong>: Trigger slice pool slots 1 through 4</li>
+          <li><strong>Left / Right Arrow</strong>: Nudge active slice by 1 ms (Shift for 10 ms)</li>
+          <li><strong>Ctrl+Z / Ctrl+Y</strong>: Undo or redo voice changes</li>
+          <li><strong>Escape</strong>: Close active modal, drawer, popover, or tour</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SAVE VOICE / PASTE CODE MODAL ==================== -->
+  <div id="promptModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 420px;">
+      <h2 id="promptModalTitle" class="panel-title">Save custom voice</h2>
+      <input id="promptModalInput" class="text-input" type="text" placeholder="Enter value..." />
+      <div class="btn-row" style="justify-content: flex-end;">
+        <button id="promptModalCancel" class="btn" type="button">Cancel</button>
+        <button id="promptModalConfirm" class="btn btn-amber" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SPOTLIGHT GUIDED TOUR ==================== -->
+  <div id="tourCard" class="tour-card" role="dialog" aria-live="polite">
+    <div class="panel-header">
+      <strong id="tourTitle" style="font-size: 14px; color: var(--accent-cyan);">Step 1</strong>
+      <button id="tourSkipBtn" class="btn btn-sm" type="button">Skip tour</button>
+    </div>
+    <p id="tourBody" style="margin: 0; font-size: 13px; color: var(--text-primary);"></p>
+    <div class="transport-row">
+      <span id="tourActionStatus" class="readout readout-emerald"></span>
+      <div class="btn-row">
+        <button id="tourBackBtn" class="btn btn-sm" type="button">Back</button>
+        <button id="tourNextBtn" class="btn btn-amber btn-sm" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tier-Upgrade Nudge Toast -->
+  <div id="nudgeToast" class="nudge-toast" role="status">
+    <strong id="nudgeTitle" style="font-size: 13px; color: var(--accent-cyan);">New tools unlocked</strong>
+    <span id="nudgeBody" class="control-label" style="color: var(--text-primary);">Take a quick interactive walkthrough of this tier?</span>
+    <div class="btn-row" style="justify-content: flex-end;">
+      <button id="nudgeDismissBtn" class="btn btn-sm" type="button">Dismiss</button>
+      <button id="nudgeStartBtn" class="btn btn-sm btn-cyan" type="button">Start guide</button>
+    </div>
+  </div>
+
+  <!-- Floating "?" Popover -->
+  <div id="tipPopover" class="tip-popover" role="tooltip">
+    <h4 id="tipTitle" class="tip-popover-title"></h4>
+    <p id="tipBody" class="tip-popover-body"></p>
+    <p id="tipExample" class="tip-popover-example"></p>
+    <div class="btn-row" style="justify-content: flex-end;">
+      <button id="tipCloseBtn" class="btn btn-sm" type="button">Close</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
