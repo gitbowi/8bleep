@@ -1,11 +1,11 @@
 {
-  "name": "bleepforge",
+  "name": "8bleep",
   "version": "0.0.1",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
-  "author": "BleepForge",
-  "description": "Undertale-style 8-bit dialogue bleep studio, sample slicer, scene director, and game-engine bridge",
+  "author": "8bleep",
+  "description": "Undertale-style 8-bit dialogue bleep synthesizer, sample slicer, scene director, and game-engine bridge",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -20,8 +20,8 @@
     "typecheck": "tsc --noEmit"
   },
   "build": {
-    "appId": "com.bleepforge.studio",
-    "productName": "BleepForge Studio",
+    "appId": "com.eightbleep.app",
+    "productName": "8bleep",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -45,10 +45,10 @@
       ]
     },
     "portable": {
-      "artifactName": "BleepForge.exe"
+      "artifactName": "8bleep.exe"
     },
     "nsis": {
-      "artifactName": "BleepForge-Setup-${version}.exe",
+      "artifactName": "8bleep-Setup-${version}.exe",
       "oneClick": true,
       "perMachine": false
     }

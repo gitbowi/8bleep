@@ -17,6 +17,7 @@ import {
   scheduleBleepOnContext,
   trimSilenceAndNormalize
 } from '../audio/engine';
+import { buildBugReportUrl, buildDebugInfoText, type BugReportContext } from '../core/bugReport';
 import { COACH_LESSONS } from '../core/coach';
 import {
   buildEngineProfileJson,
@@ -873,7 +874,7 @@ function startWebmVideoCapture(): void {
       showToast('Video recording cancelled');
     } else {
       const blob = new Blob(videoChunks, { type: 'video/webm' });
-      triggerDownload(blob, `bleepforge_${scope}_${aspect.replace(':', 'x')}.webm`, 'video/webm');
+      triggerDownload(blob, `8bleep_${scope}_${aspect.replace(':', 'x')}.webm`, 'video/webm');
       showToast('Downloaded WebM video clip!');
     }
     drawDialogueCanvas(performance.now());
@@ -2283,7 +2284,7 @@ function bindEvents(): void {
   el('exportSceneJsonBtn').addEventListener('click', () => {
     triggerDownload(
       JSON.stringify({ schemaVersion: 3, lines: state.sceneLines }, null, 2),
-      'bleepforge_scene.json',
+      '8bleep_scene.json',
       'application/json'
     );
   });
@@ -2466,6 +2467,34 @@ function bindEvents(): void {
     closeModal('helpModal');
     openModal('welcomeModal');
   });
+  const getCurrentBugContext = (): BugReportContext => {
+    const desktop = (window as unknown as { eightbleepDesktop?: { isDesktop?: boolean; platform?: string } }).eightbleepDesktop;
+    return {
+      isDesktop: Boolean(desktop?.isDesktop),
+      platform: desktop?.platform || navigator.platform || 'unknown',
+      tier: state.tier,
+      sourceType: state.voice.sourceType,
+      sampleRate: getAudioContext()?.sampleRate ?? null,
+      userAgent: navigator.userAgent
+    };
+  };
+
+  el('reportBugBtn').addEventListener('click', () => {
+    const url = buildBugReportUrl(getCurrentBugContext());
+    window.open(url, '_blank', 'noopener,noreferrer');
+    showToast('Opened pre-filled bug report on GitHub');
+  });
+
+  el('copyDebugInfoBtn').addEventListener('click', async () => {
+    const info = buildDebugInfoText(getCurrentBugContext());
+    try {
+      await navigator.clipboard.writeText(info);
+      showToast('Debug info copied to clipboard');
+    } catch {
+      showToast('Could not access clipboard');
+    }
+  });
+
   el('resetDraftBtn').addEventListener('click', () => {
     stopDialoguePlayback();
     clearWorkspaceDraft();
@@ -2557,7 +2586,7 @@ function bindEvents(): void {
     }
     const { sampleRate, bitDepth } = getExportSettings();
     const wav = await renderOfflineSceneWav(state.sceneLines, sampleRate, bitDepth);
-    triggerDownload(wav, 'bleepforge_full_scene.wav', 'audio/wav');
+    triggerDownload(wav, '8bleep_full_scene.wav', 'audio/wav');
     showToast(`Exported ${state.sceneLines.length}-line multi-speaker scene WAV`);
   });
 
@@ -2656,15 +2685,15 @@ function bindEvents(): void {
   // Antigravity MCP + WebSocket Bridge
   el('mcpConfigPreview').textContent = MCP_CONFIG_SNIPPET;
   el('downloadMcpScriptBtn').addEventListener('click', () => {
-    triggerDownload(generateMcpBridgeScript(), 'bleepforge-mcp.mjs', 'text/javascript');
-    showToast('Downloaded bleepforge-mcp.mjs');
+    triggerDownload(generateMcpBridgeScript(), '8bleep-mcp.mjs', 'text/javascript');
+    showToast('Downloaded 8bleep-mcp.mjs');
   });
   el('copyMcpConfigBtn').addEventListener('click', () => {
     void copyTextSafe(MCP_CONFIG_SNIPPET, 'Copied mcp_config.json snippet');
   });
   el('copyPromptBtn').addEventListener('click', () => {
     void copyTextSafe(
-      'Using the bleepforge MCP tool, set baseFreq to 165, waveform to pulse25, bitcrush to 25, play a preview, and sync the voice to my Godot project as "shopkeeper".',
+      'Using the 8bleep MCP tool, set baseFreq to 165, waveform to pulse25, bitcrush to 25, play a preview, and sync the voice to my Godot project as "shopkeeper".',
       'Copied example Antigravity prompt'
     );
   });
@@ -2737,7 +2766,7 @@ function bindEvents(): void {
         el<HTMLButtonElement>('wsPingBtn').disabled = true;
         appendMcpLog('Disconnected');
       };
-      ws.onerror = () => appendMcpLog('Connection failed. Start node bleepforge-mcp.mjs locally first.');
+      ws.onerror = () => appendMcpLog('Connection failed. Start node 8bleep-mcp.mjs locally first.');
     } catch {
       appendMcpLog('Invalid WebSocket URL.');
     }

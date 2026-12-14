@@ -55,7 +55,7 @@ button, input, select, textarea {
 
 body:not(.explain-mode) .tip-btn { display: none !important; }
 
-/* Sticky Single-line Header — Strict 32px Control Rhythm */
+/* Sticky Single-line Header (Strict 32px Control Rhythm) */
 .studio-header {
   position: sticky;
   top: 0;
@@ -332,7 +332,7 @@ body:not(.explain-mode) .tip-btn { display: none !important; }
   min-width: 0;
 }
 
-/* Tier 2 — Studio Panels */
+/* Tier 2: Studio Panels */
 .panel {
   background: var(--bg-panel);
   border: 2px solid var(--border);
@@ -363,7 +363,7 @@ body:not(.explain-mode) .tip-btn { display: none !important; }
   line-height: 1.2;
 }
 
-/* Tier 3 — Recessed Wells */
+/* Tier 3: Recessed Wells */
 .sub-panel {
   background: var(--bg-well);
   border: 1px solid #242436;
@@ -386,7 +386,7 @@ body:not(.explain-mode) .tip-btn { display: none !important; }
   line-height: 1;
 }
 
-/* Tier 1 — Hero RPG Dialogue Stage */
+/* Tier 1: Hero RPG Dialogue Stage */
 .stage-wrap {
   position: relative;
   width: 100%;
@@ -552,7 +552,7 @@ select.select-input::-ms-expand {
 .toggle-card .control-label,
 .master-strip .control-label { white-space: nowrap; line-height: 1.1; }
 
-/* Pixel Range Faders — Zero Horizontal Indent */
+/* Pixel Range Faders (Zero Horizontal Indent) */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -983,7 +983,7 @@ input[type="range"]::-moz-range-thumb {
   background: var(--accent-rose);
 }
 
-/* Tier 1 — Modals & Drawers (Undertale RPG Dialogue Box Styling) */
+/* Tier 1: Modals & Drawers (Undertale RPG Dialogue Box Styling) */
 .modal-backdrop {
   position: fixed;
   inset: 0;

@@ -136,7 +136,7 @@ export const COACH_LESSONS: CoachLesson[] = [
       const unique = new Set(tags);
       if (unique.size < 2) return { ok: false, msg: 'Mix at least 2 different tags (for example <code>[color:yellow]</code> and <code>[wave]</code>, or <code>[angry]</code> and <code>[shake]</code>)!' };
       if (!stripTagsPlain(raw)) return { ok: false, msg: 'Add some dialogue words along with your tags so your character has something to say!' };
-      return { ok: true, msg: 'You mastered BleepForge dialogue tags! Click Done to keep this line or Restore old text anytime.' };
+      return { ok: true, msg: 'You mastered 8bleep dialogue tags! Click Done to keep this line or Restore old text anytime.' };
     }
   }
 ];

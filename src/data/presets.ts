@@ -83,7 +83,7 @@ export const BUILTIN_PRESETS: VoiceProfile[] = [
     durationMs: 74,
     bitcrush: 14,
     cps: 22,
-    sampleLine: '[happy]heya! [pause:260]welcome to [color:yellow]BleepForge[reset]. [shake]Try clicking Text cheatsheet![reset]'
+    sampleLine: '[happy]heya! [pause:260]welcome to [color:yellow]8bleep[reset]. [shake]Try clicking Text cheatsheet![reset]'
   }),
   migrateVoiceProfile({
     id: 'builtin-hero',

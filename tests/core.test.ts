@@ -1,6 +1,7 @@
 import indexHtml from '../index.html?raw';
 import { describe, expect, it } from 'vitest';
 import { makeBitcrushCurve, makeDriveCurve } from '../src/audio/curves';
+import { buildBugReportUrl, buildDebugInfoText } from '../src/core/bugReport';
 import { COACH_LESSONS } from '../src/core/coach';
 import {
   buildEngineProfileJson,
@@ -381,5 +382,31 @@ describe('Voice Presets, Share Codes & Engine Drivers', () => {
     const mcp = generateMcpBridgeScript();
     expect(mcp).toContain('get_studio_state');
     expect(mcp).toContain('load_preset');
+  });
+
+  it('builds clean debug info and pre-filled GitHub bug report URLs', () => {
+    const info = buildDebugInfoText({
+      isDesktop: true,
+      platform: 'win32',
+      tier: 'easy',
+      sourceType: 'synth',
+      sampleRate: 48000
+    });
+    expect(info).toContain('8bleep v0.0.1');
+    expect(info).toContain('Desktop app (8bleep.exe)');
+    expect(info).toContain('Beginner');
+    expect(info).toContain('48000 Hz');
+
+    const url = buildBugReportUrl({
+      isDesktop: false,
+      platform: 'Win32',
+      tier: 'lab',
+      sourceType: 'hybrid',
+      sampleRate: null
+    });
+    expect(url).toContain('github.com/gitbowi/Bleepforge/issues/new?');
+    expect(url).toContain('labels=bug');
+    expect(url).toContain('Browser');
+    expect(url).toContain('Lab');
   });
 });

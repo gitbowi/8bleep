@@ -4,9 +4,9 @@ const { app, BrowserWindow, Menu, protocol, session, shell } = require('electron
 const fs = require('node:fs');
 const path = require('node:path');
 
-const APP_SCHEME = 'bleepforge';
-const APP_ORIGIN = `${APP_SCHEME}://app`;
-const DEV_URL = process.env.BLEEPFORGE_DEV_URL || '';
+const APP_SCHEME = 'app';
+const APP_ORIGIN = `${APP_SCHEME}://8bleep`;
+const DEV_URL = process.env.EIGHTBLEEP_DEV_URL || '';
 
 // Register a fixed, secure custom origin so IndexedDB, localStorage, mic capture,
 // and File System Access persist reliably across portable .exe launches.
@@ -98,7 +98,7 @@ function buildAppMenu() {
   const template = [
     {
       label: 'File',
-      submenu: [{ role: 'quit', label: 'Exit BleepForge' }]
+      submenu: [{ role: 'quit', label: 'Exit 8bleep' }]
     },
     {
       label: 'Edit',
@@ -136,7 +136,7 @@ function createWindow() {
   const iconPath = path.join(__dirname, '..', 'build', process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 
   const win = new BrowserWindow({
-    title: 'BleepForge Studio',
+    title: '8bleep',
     width: 1380,
     height: 900,
     minWidth: 960,
@@ -191,7 +191,7 @@ if (!gotSingleInstanceLock) {
   });
 
   app.whenReady().then(() => {
-    app.setName('BleepForge Studio');
+    app.setName('8bleep');
 
     session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
       const origin = webContents.getURL();

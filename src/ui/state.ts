@@ -130,7 +130,7 @@ export function createInitialState(): StudioState {
         voiceId: 'builtin-skeleton',
         portrait: 'skeleton',
         delayMs: 350,
-        text: '[happy]heya! [pause:260]welcome to [color:yellow]BleepForge[reset]. [shake]Try clicking Text cheatsheet![reset]'
+        text: '[happy]heya! [pause:260]welcome to [color:yellow]8bleep[reset]. [shake]Try clicking Text cheatsheet![reset]'
       },
       {
         id: 'l2',

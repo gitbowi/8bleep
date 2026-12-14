@@ -2,7 +2,7 @@
 
 const { contextBridge } = require('electron');
 
-contextBridge.exposeInMainWorld('bleepforgeDesktop', {
+contextBridge.exposeInMainWorld('eightbleepDesktop', {
   isDesktop: true,
   platform: process.platform
 });

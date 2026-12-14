@@ -36,7 +36,7 @@ export const TIPS: Record<string, TipEntry> = {
   },
   intensity: {
     title: 'Expression intensity',
-    body: 'Scales how strongly mood and motion tags affect the voice—from gentle Subtle acting to wild Dramatic cartoon swings.',
+    body: 'Scales how strongly mood and motion tags affect the voice, from gentle Subtle acting to wild Dramatic cartoon swings.',
     example: 'Try Dramatic on [silly], [angry], or [spooky] for big RPG energy.'
   },
   boxSkin: {
@@ -58,7 +58,7 @@ export const TIPS: Record<string, TipEntry> = {
   // Beginner Panel
   stealVoice: {
     title: '1-Click Steal Voice',
-    body: 'Drop any audio clip or record 2 seconds from your mic—BleepForge auto-trims silence, normalizes volume, picks the cleanest syllable, and plays it back.',
+    body: 'Drop any audio clip or record 2 seconds from your mic. 8bleep auto-trims silence, normalizes volume, picks the cleanest syllable, and plays it back.',
     example: 'Say "bah!" into your mic for an instant Animal Crossing / Undertale voice.'
   },
   vibePad: {
@@ -152,7 +152,7 @@ export const TIPS: Record<string, TipEntry> = {
   },
   bitcrush: {
     title: 'Bitcrush grit',
-    body: 'Reduces amplitude resolution into crunchy retro steps—exponentially gritty at higher values for Game Boy / lo-fi distortion.',
+    body: 'Reduces amplitude resolution into crunchy retro steps, getting exponentially gritty at higher values for Game Boy or lo-fi distortion.',
     example: 'Keep under 20% for clean chiptune; push 60%+ for corrupted glitch FX.'
   },
   retroFilter: {
@@ -184,7 +184,7 @@ export const TIPS: Record<string, TipEntry> = {
   },
   bleepEveryN: {
     title: 'Bleep every N characters',
-    body: 'Triggers a voice bleep once every 1, 2, 3, or 4 letters—great for fast text speeds without sounding like a machine gun.',
+    body: 'Triggers a voice bleep once every 1, 2, 3, or 4 letters. Great for fast text speeds without sounding like a machine gun.',
     example: 'Set to 2 when typing above 35 cps.'
   },
   punctPause: {
@@ -210,7 +210,7 @@ export const TIPS: Record<string, TipEntry> = {
   oscilloscope: {
     title: 'Live oscilloscope',
     body: 'Displays the real-time master audio waveform and peak dB level. Automatically sleeps when idle to save CPU.',
-    example: 'Watch the peak LED—red means hitting the -2 dB safety limiter.'
+    example: 'Watch the peak LED: red means hitting the -2 dB safety limiter.'
   }
 };
 

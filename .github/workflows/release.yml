@@ -36,13 +36,13 @@ jobs:
           npm run typecheck
           npm test
 
-      - name: Build portable Windows BleepForge.exe
+      - name: Build portable Windows 8bleep.exe
         run: npm run build:exe
 
-      - name: Build standalone single-file bleepforge.html
+      - name: Build standalone single-file 8bleep.html
         run: |
           npm run build:standalone
-          Copy-Item -Path "dist-standalone/index.html" -Destination "release/bleepforge.html" -Force
+          Copy-Item -Path "dist-standalone/index.html" -Destination "release/8bleep.html" -Force
 
       - name: Publish GitHub Release
         shell: pwsh
@@ -60,17 +60,17 @@ jobs:
           }
 
           $notesLines = @(
-            "## BleepForge Studio $tag",
+            "## 8bleep $tag",
             '',
-            'Give your characters an unforgettable 8-bit RPG voice - no music theory or coding required!',
+            'An 8-bit RPG dialogue voice maker that runs offline on Windows or straight in your browser.',
             '',
-            '### Downloads (Pick One!)',
-            '- **`BleepForge.exe` (Windows - Recommended):** Straight-up one-click desktop app. No zip to extract, no browser tabs, no install! *(If Windows Defender SmartScreen pops up on first launch, click **More info -> Run anyway**.)*',
-            '- **`bleepforge.html` (All OS - Tiny Standalone):** Double-click to open in Chrome, Edge, Firefox, or Safari on Windows, macOS, or Linux.',
+            '### Downloads',
+            '- **`8bleep.exe` (Windows):** One-click desktop app. No zip to extract, no browser tabs, no install. *(If Windows Defender SmartScreen appears on first launch, click **More info -> Run anyway**.)*',
+            '- **`8bleep.html` (All OS):** Standalone HTML file. Double-click to open in Chrome, Edge, Firefox, or Safari.',
             '',
-            '### Highlights',
-            '- 3 workspace tiers (`Beginner`, `Creator`, `Lab`) with 2D Character Vibe Pad & 1-Click Steal Voice (file or 2s mic)',
-            '- 16 audio-synced mood tags + 4 kinetic motion tags + interactive 6-lesson Dialogue Coach',
+            '### Included',
+            '- 3 workspace modes (`Beginner`, `Creator`, `Lab`) with 2D Character Vibe Pad & 1-Click Steal Voice (file or 2s mic)',
+            '- 16 audio-synced mood tags + 4 motion tags + 6-lesson interactive Dialogue Coach',
             '- Custom fonts, animated Idle/Talk portraits, WebM video recording (with Green Screen / Transparent BG)',
             '- Normalized WAV & Round-Robin ZIP exports + drop-in Godot 4 (`.gd`) and Unity TMP (`.cs`) scripts'
           )
@@ -80,10 +80,10 @@ jobs:
 
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag "release/BleepForge.exe" "release/bleepforge.html" --clobber
-            gh release edit $tag --title "BleepForge Studio $tag" --notes-file $notesPath
+            gh release upload $tag "release/8bleep.exe" "release/8bleep.html" --clobber
+            gh release edit $tag --title "8bleep $tag" --notes-file $notesPath
           } else {
-            gh release create $tag "release/BleepForge.exe" "release/bleepforge.html" `
-              --title "BleepForge Studio $tag" `
+            gh release create $tag "release/8bleep.exe" "release/8bleep.html" `
+              --title "8bleep $tag" `
               --notes-file $notesPath
           }

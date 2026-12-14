@@ -1,8 +1,8 @@
 import type { BoxSkinKey, CaptureBgMode, SceneLine, VoiceProfile, WorkspaceTier } from '../types';
 
-const DB_NAME = 'BleepForgeDB_v3';
+const DB_NAME = '8bleepDB_v3';
 const DB_VERSION = 2;
-const DRAFT_KEY = 'bf_workspace_draft_v3';
+const DRAFT_KEY = 'eightbleep_workspace_draft_v3';
 
 export type StoreName = 'voices' | 'portraits' | 'scenes' | 'fonts';
 

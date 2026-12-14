@@ -2,53 +2,201 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
-// Matches the 16x16 pixel-art BleepForge mascot & anvil icon from index.html
-const RECTS = [
-  // Background
-  [0, 0, 16, 16, '#050508'],
-  // Cute 8-bit bleep spark mascot
-  [5, 1, 1, 1, '#ffe600'],
-  [10, 1, 1, 1, '#ffe600'],
-  [5, 2, 6, 3, '#00d8ff'],
-  [6, 5, 4, 1, '#00d8ff'],
-  [6, 3, 1, 1, '#050508'],
-  [9, 3, 1, 1, '#050508'],
-  [7, 4, 2, 1, '#ffffff'],
-  [3, 3, 1, 1, '#ffe600'],
-  [12, 2, 1, 1, '#ffe600'],
-  // Pixel forge anvil
-  [2, 7, 12, 1, '#ffe600'],
-  [1, 8, 13, 1, '#ff9914'],
-  [3, 9, 10, 1, '#e07a00'],
-  [5, 10, 6, 2, '#c46500'],
-  [4, 12, 8, 1, '#ff9914'],
-  [2, 13, 12, 2, '#ff9914'],
-  [3, 13, 10, 1, '#ffe600']
-];
-
-function hexToRgba(hex) {
+// 32x32 crisp pixel-art "Synth Equalizer 8" icon for 8bleep (Option 3)
+// Scales with exact integer nearest-neighbor ratios to 64, 128, and 256px.
+function hexToRgba(hex, alpha = 255) {
   const v = parseInt(hex.slice(1), 16);
-  return [(v >> 16) & 255, (v >> 8) & 255, v & 255, 255];
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255, alpha];
 }
 
-// Render base 16x16 grid with clean rounded corners
-function buildBaseGrid() {
-  const grid = Array.from({ length: 16 }, () =>
-    Array.from({ length: 16 }, () => [5, 5, 8, 255])
+function build32x32Grid() {
+  const N = 32;
+  const grid = Array.from({ length: N }, () =>
+    Array.from({ length: N }, () => [0, 0, 0, 0])
   );
-  for (const [x, y, w, h, hex] of RECTS) {
-    const rgba = hexToRgba(hex);
+
+  const setPx = (x, y, hex) => {
+    if (x >= 0 && x < N && y >= 0 && y < N) {
+      grid[y][x] = hexToRgba(hex);
+    }
+  };
+
+  const fillRect = (x, y, w, h, hex) => {
     for (let dy = 0; dy < h; dy++) {
       for (let dx = 0; dx < w; dx++) {
-        grid[y + dy][x + dx] = rgba;
+        setPx(x + dx, y + dy, hex);
+      }
+    }
+  };
+
+  // 1. Rounded-square dark slate tile (margin 1px on each side -> 30x30 tile at x/y 1..30)
+  // Using circular corner radius for an authentic sleek pixel rounded-square silhouette
+  const inTile = (x, y) => {
+    if (x < 1 || x > 30 || y < 1 || y > 30) return false;
+    const dx = x < 6 ? 6 - x : x > 25 ? x - 25 : 0;
+    const dy = y < 6 ? 6 - y : y > 25 ? y - 25 : 0;
+    return dx * dx + dy * dy <= 25;
+  };
+
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      if (!inTile(x, y)) continue;
+      // Subtle vertical slate gradient inside tile
+      const bg = y < 11 ? '#182130' : y < 22 ? '#141c29' : '#101722';
+      setPx(x, y, bg);
+    }
+  }
+
+  // Crisp outer 1px pixel border + subtle inner bevel highlight
+  for (let y = 1; y <= 30; y++) {
+    for (let x = 1; x <= 30; x++) {
+      if (!inTile(x, y)) continue;
+      const isOuter = !inTile(x - 1, y) || !inTile(x + 1, y) || !inTile(x, y - 1) || !inTile(x, y + 1);
+      if (isOuter) {
+        setPx(x, y, '#070a10');
+      } else {
+        // Inner bevel: top & left edges slightly lighter slate, bottom & right darker
+        const touchesTop = !inTile(x, y - 2);
+        const touchesLeft = !inTile(x - 2, y);
+        const touchesBottom = !inTile(x, y + 2);
+        const touchesRight = !inTile(x + 2, y);
+        if (touchesTop || touchesLeft) {
+          setPx(x, y, '#2a374d');
+        } else if (touchesBottom || touchesRight) {
+          setPx(x, y, '#0c111a');
+        }
       }
     }
   }
-  // Soften the 4 outer corner pixels so the icon sits nicely on the Windows taskbar
-  grid[0][0] = [0, 0, 0, 0];
-  grid[0][15] = [0, 0, 0, 0];
-  grid[15][0] = [0, 0, 0, 0];
-  grid[15][15] = [0, 0, 0, 0];
+
+  // 2. Stacked LED-bar numeral "8" (x=6..18, y=5..26, alternating 1px bright LED bars & 1px dark gaps)
+  // 11 razor-sharp LED bars with 1px dark separator rows between them (5,7,9,11,13,15,17,19,21,23,25)
+  const bars = [
+    // [y, segments: [[xStart, width], ...], color]
+    [5,  [[8, 9]],           '#00f5ff'], // top cap
+    [7,  [[7, 11]],          '#00e1ff'], // upper shoulder
+    [9,  [[6, 4], [15, 4]],  '#00c8ff'], // top loop
+    [11, [[6, 4], [15, 4]],  '#00b2ff'], // top loop
+    [13, [[6, 4], [15, 4]],  '#ffee00'], // top loop -> yellow transition
+    [15, [[7, 11]],          '#ffe000'], // center waist
+    [17, [[6, 4], [15, 4]],  '#ffb700'], // bottom loop
+    [19, [[6, 4], [15, 4]],  '#ff8c00'], // bottom loop
+    [21, [[6, 4], [15, 4]],  '#ff7000'], // bottom loop
+    [23, [[7, 11]],          '#ff5800'], // lower shoulder
+    [25, [[8, 9]],           '#f03e00']  // bottom cap
+  ];
+
+  for (const [y, segs, color] of bars) {
+    for (const [sx, sw] of segs) {
+      fillRect(sx, y, sw, 1, color);
+    }
+  }
+
+  // 3. Pulsing 8-bit soundwave arcs on the right side (x=21..26), mirroring cyan -> amber gradient
+  const wavePixels = [
+    // Inner arc (x=21..22)
+    [21, 14, '#00d8ff'],
+    [22, 15, '#00c4ff'],
+    [22, 16, '#ff9900'],
+    [21, 17, '#ff7b00'],
+
+    // Middle arc (x=23..24)
+    [23, 12, '#00e5ff'],
+    [24, 13, '#00d4ff'],
+    [24, 14, '#00c4ff'],
+    [24, 15, '#00b4ff'],
+    [24, 16, '#ff9f00'],
+    [24, 17, '#ff8500'],
+    [24, 18, '#ff6d00'],
+    [23, 19, '#ff5900'],
+
+    // Outer arc (x=25..26)
+    [25, 10, '#00f0ff'],
+    [26, 11, '#00deff'],
+    [26, 12, '#00ccff'],
+    [26, 13, '#00bcff'],
+    [26, 14, '#00aeff'],
+    [26, 15, '#00a4ff'],
+    [26, 16, '#ffa200'],
+    [26, 17, '#ff8800'],
+    [26, 18, '#ff7200'],
+    [26, 19, '#ff5e00'],
+    [26, 20, '#f24a00'],
+    [25, 21, '#e63c00']
+  ];
+
+  for (const [wx, wy, wc] of wavePixels) {
+    setPx(wx, wy, wc);
+  }
+
+  return grid;
+}
+
+// Dedicated ultra-crisp 16x16 grid for tiny favicons & 16px ICO slot
+function build16x16Grid() {
+  const N = 16;
+  const grid = Array.from({ length: N }, () =>
+    Array.from({ length: N }, () => [0, 0, 0, 0])
+  );
+
+  const setPx = (x, y, hex) => {
+    if (x >= 0 && x < N && y >= 0 && y < N) {
+      grid[y][x] = hexToRgba(hex);
+    }
+  };
+
+  const inTile = (x, y) => {
+    if (x < 0 || x > 15 || y < 0 || y > 15) return false;
+    const dx = x < 2 ? 2 - x : x > 13 ? x - 13 : 0;
+    const dy = y < 2 ? 2 - y : y > 13 ? y - 13 : 0;
+    return dx + dy <= 2;
+  };
+
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      if (!inTile(x, y)) continue;
+      const isOuter = !inTile(x - 1, y) || !inTile(x + 1, y) || !inTile(x, y - 1) || !inTile(x, y + 1);
+      setPx(x, y, isOuter ? '#070a10' : y < 6 ? '#182130' : '#121926');
+    }
+  }
+
+  // Bold 8 on x=3..8, y=2..13
+  const rows16 = [
+    [2,  [4, 5, 6, 7],    '#00f5ff'],
+    [3,  [3, 4, 7, 8],    '#00d4ff'],
+    [4,  [3, 4, 7, 8],    '#00b8ff'],
+    [5,  [3, 4, 7, 8],    '#00a8ff'],
+    [6,  [3, 4, 7, 8],    '#ffee00'],
+    [7,  [4, 5, 6, 7],    '#ffdc00'],
+    [8,  [3, 4, 7, 8],    '#ffae00'],
+    [9,  [3, 4, 7, 8],    '#ff8800'],
+    [10, [3, 4, 7, 8],    '#ff6c00'],
+    [11, [3, 4, 7, 8],    '#ff5800'],
+    [12, [4, 5, 6, 7],    '#f03e00']
+  ];
+
+  for (const [y, xs, color] of rows16) {
+    for (const x of xs) setPx(x, y, color);
+  }
+
+  // Crisp 2-arc soundwave on x=10..13
+  const wave16 = [
+    [10, 6, '#00d8ff'],
+    [11, 7, '#00c4ff'],
+    [11, 8, '#ff9500'],
+    [10, 9, '#ff7000'],
+
+    [12, 4, '#00eeff'],
+    [13, 5, '#00d4ff'],
+    [13, 6, '#00beff'],
+    [13, 7, '#00aaff'],
+    [13, 8, '#ff9800'],
+    [13, 9, '#ff7800'],
+    [13, 10, '#ff5c00'],
+    [12, 11, '#eb4200']
+  ];
+  for (const [x, y, c] of wave16) setPx(x, y, c);
+
   return grid;
 }
 
@@ -83,16 +231,17 @@ function pngChunk(type, data) {
 }
 
 function encodePngNearest(grid, size) {
-  const scale = size / 16;
+  const srcSize = grid.length;
+  const scale = size / srcSize;
   const rowBytes = size * 4 + 1;
   const raw = Buffer.alloc(rowBytes * size);
 
   for (let y = 0; y < size; y++) {
-    const srcY = Math.min(15, Math.floor(y / scale));
+    const srcY = Math.min(srcSize - 1, Math.floor(y / scale));
     const rowOff = y * rowBytes;
     raw[rowOff] = 0; // PNG filter type: None
     for (let x = 0; x < size; x++) {
-      const srcX = Math.min(15, Math.floor(x / scale));
+      const srcX = Math.min(srcSize - 1, Math.floor(x / scale));
       const [r, g, b, a] = grid[srcY][srcX];
       const p = rowOff + 1 + x * 4;
       raw[p] = r;
@@ -150,9 +299,17 @@ function encodeIco(pngEntries) {
 const outDir = path.resolve(process.cwd(), 'build');
 fs.mkdirSync(outDir, { recursive: true });
 
-const grid = buildBaseGrid();
-const sizes = [16, 32, 48, 64, 128, 256];
-const entries = sizes.map((size) => ({ size, png: encodePngNearest(grid, size) }));
+const grid16 = build16x16Grid();
+const grid32 = build32x32Grid();
+
+const entries = [
+  { size: 16,  png: encodePngNearest(grid16, 16) },
+  { size: 32,  png: encodePngNearest(grid32, 32) },
+  { size: 48,  png: encodePngNearest(grid32, 48) },
+  { size: 64,  png: encodePngNearest(grid32, 64) },
+  { size: 128, png: encodePngNearest(grid32, 128) },
+  { size: 256, png: encodePngNearest(grid32, 256) }
+];
 
 const png256 = entries.find((e) => e.size === 256).png;
 fs.writeFileSync(path.join(outDir, 'icon.png'), png256);
